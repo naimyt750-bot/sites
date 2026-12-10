@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>NAIM 📈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #06080f;
+    --bg-2: #0d111b;
+    --card: rgba(20, 26, 41, 0.84);
+    --card-solid: #131826;
+    --surface: rgba(255, 255, 255, 0.055);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-glow: rgba(56, 189, 248, 0.45);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --sky: #38bdf8;
+    --indigo: #6366f1;
+    --purple: #a855f7;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --danger: #ef4444;
+    --grad: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #a855f7 100%);
+    --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ===== ANIMATED AURORA BACKGROUND ===== */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .aurora-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(circle at center, black 20%, transparent 82%);
+    -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 82%);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(95px);
+    opacity: 0.28;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 340px; height: 340px;
+    background: #0ea5e9;
+    top: -100px; left: -90px;
+    animation: float1 12s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 360px; height: 360px;
+    background: #7c3aed;
+    bottom: -110px; right: -90px;
+    animation: float2 14s ease-in-out infinite alternate;
+  }
+  .orb-3 {
+    width: 240px; height: 240px;
+    background: #f59e0b;
+    top: 45%; left: 55%;
+    opacity: 0.11;
+    animation: float3 16s ease-in-out infinite alternate;
+  }
+  @keyframes float1 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(70px, 55px) scale(1.2); } }
+  @keyframes float2 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-75px, -50px) scale(1.18); } }
+  @keyframes float3 { 0% { transform: translate(-50%, -50%) scale(0.92); } 100% { transform: translate(-25%, -75%) scale(1.25); } }
+
+  /* ===== EPIC "WELCOME TO NAIM FILE" SPLASH & LOGIN ANIMATION ===== */
+  #unlockOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: radial-gradient(circle at 50% 42%, #111c3a 0%, #050811 78%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.5s ease;
+    overflow: hidden;
+  }
+  #unlockOverlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  #unlockOverlay.fade-out {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+
+  .w-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .w-dot {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    opacity: 0;
+    box-shadow: 0 0 12px currentColor;
+  }
+  #unlockOverlay.show .w-dot {
+    animation: particleRise 1.6s ease-out forwards;
+  }
+  .w-dot:nth-child(1) { left: 18%; top: 68%; color: #38bdf8; animation-delay: 0.05s; }
+  .w-dot:nth-child(2) { left: 80%; top: 65%; color: #a855f7; background: #a855f7; animation-delay: 0.15s; }
+  .w-dot:nth-child(3) { left: 30%; top: 75%; color: #fbbf24; background: #fbbf24; animation-delay: 0.25s; }
+  .w-dot:nth-child(4) { left: 72%; top: 74%; color: #34d399; background: #34d399; animation-delay: 0.12s; }
+  .w-dot:nth-child(5) { left: 50%; top: 80%; color: #38bdf8; animation-delay: 0.2s; }
+  @keyframes particleRise {
+    0% { transform: translateY(0) scale(0.4); opacity: 0; }
+    30% { opacity: 0.9; }
+    100% { transform: translateY(-140px) scale(1.2); opacity: 0; }
+  }
+
+  .unlock-stage {
+    position: relative;
+    width: 146px;
+    height: 146px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+  }
+  .shockwave {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(56, 189, 248, 0.75);
+    opacity: 0;
+  }
+  #unlockOverlay.show .shockwave-1 { animation: shockwaveOut 1.3s ease-out 0.08s infinite; }
+  #unlockOverlay.show .shockwave-2 { animation: shockwaveOut 1.3s ease-out 0.55s infinite; border-color: rgba(168, 85, 247, 0.75); }
+  @keyframes shockwaveOut {
+    0% { transform: scale(0.5); opacity: 0.95; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  .unlock-halo {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(from 0deg, transparent 15%, #38bdf8, #a855f7, #fbbf24, transparent 90%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spinHalo 2.4s linear infinite;
+  }
+  .unlock-orb {
+    width: 90px;
+    height: 90px;
+    border-radius: 28px;
+    background: var(--grad);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 55px rgba(56, 189, 248, 0.58), 0 0 95px rgba(168, 85, 247, 0.35);
+    transform: scale(0.45) rotate(-18deg);
+    transition: transform 0.7s var(--spring);
+    position: relative;
+    overflow: hidden;
+  }
+  .unlock-orb::after {
+    content: "";
+    position: absolute;
+    top: -40%; left: -120%;
+    width: 75%; height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    transform: rotate(25deg);
+    animation: sheen 2s ease-in-out infinite;
+  }
+  #unlockOverlay.show .unlock-orb { transform: scale(1) rotate(0deg); }
+
+  .welcome-kicker {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s ease 0.15s, transform 0.55s var(--spring) 0.15s;
+  }
+  .unlock-title {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 31px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.2;
+    margin-top: 6px;
+    background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 48%, #d8b4fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    transform: translateY(20px) scale(0.92);
+    transition: opacity 0.5s ease 0.28s, transform 0.65s var(--spring) 0.28s;
+  }
+  .unlock-sub {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-top: 8px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.45s ease 0.42s, transform 0.5s var(--spring) 0.42s;
+  }
+  #unlockOverlay.show .welcome-kicker,
+  #unlockOverlay.show .unlock-title,
+  #unlockOverlay.show .unlock-sub {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .unlock-bar {
+    width: 210px;
+    height: 4.5px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+    margin-top: 22px;
+  }
+  .unlock-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+  }
+  #unlockOverlay.show .unlock-bar-fill {
+    animation: unlockLoad 1.35s cubic-bezier(0.2, 0.85, 0.25, 1) 0.1s forwards;
+  }
+  @keyframes unlockLoad { 0% { width: 0%; } 100% { width: 100%; } }
+
+  /* ===== LOGIN SCREEN ===== */
+  #auth {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+  }
+  #auth.leaving { opacity: 0; transform: scale(1.06); filter: blur(8px); }
+
+  .auth-shell {
+    position: relative;
+    width: 100%;
+    max-width: 405px;
+    border-radius: 30px;
+    padding: 1.5px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.55), rgba(255,255,255,0.06) 45%, rgba(168,85,247,0.55));
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+    animation: cardRise 0.8s var(--spring) both;
+  }
+  @keyframes cardRise {
+    0% { opacity: 0; transform: translateY(34px) scale(0.94); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .auth-card {
+    background: rgba(11, 15, 27, 0.92);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border-radius: 29px;
+    padding: 32px 24px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .emblem-wrap {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    animation: staggerIn 0.6s 0.1s var(--spring) both;
+  }
+  .emblem-pulse {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    animation: pulseRing 2.4s ease-out infinite;
+  }
+  @keyframes pulseRing { 0% { transform: scale(0.88); opacity: 0.7; } 100% { transform: scale(1.32); opacity: 0; } }
+  .emblem-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    padding: 2.5px;
+    background: conic-gradient(from 0deg, transparent 15%, #38bdf8, #a855f7, #f59e0b, transparent 88%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spinHalo 4s linear infinite;
+  }
+  @keyframes spinHalo { to { transform: rotate(360deg); } }
+
+  .emblem-core {
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    background: var(--grad);
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 14px 32px rgba(99, 102, 241, 0.5);
+    animation: floatIcon 3s ease-in-out infinite;
+  }
+  .emblem-core::after {
+    content: "";
+    position: absolute;
+    top: -50%; left: -120%;
+    width: 70%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    transform: rotate(25deg);
+    animation: sheen 3.5s ease-in-out infinite;
+  }
+  .chart-draw {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: drawChart 1.6s ease forwards 0.2s, glowPulse 2.5s ease-in-out infinite 1.8s;
+  }
+  @keyframes drawChart { to { stroke-dashoffset: 0; } }
+  @keyframes glowPulse {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(255,255,255,0.4)); }
+    50% { filter: drop-shadow(0 0 8px rgba(255,255,255,0.9)); }
+  }
+  @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes sheen { 0%, 55% { left: -120%; } 100% { left: 160%; } }
+
+  .auth-title {
+    text-align: center;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    animation: staggerIn 0.6s 0.16s var(--spring) both;
+  }
+  .auth-title span {
+    background: linear-gradient(90deg, #38bdf8, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .auth-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    margin: 5px 0 22px;
+    animation: staggerIn 0.6s 0.22s var(--spring) both;
+  }
+
+  .seg-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(5, 8, 17, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 4px;
+    margin-bottom: 20px;
+    animation: staggerIn 0.6s 0.28s var(--spring) both;
+  }
+  .seg-pill {
+    position: absolute;
+    top: 4px; left: 4px;
+    width: calc(50% - 4px);
+    height: calc(100% - 8px);
+    border-radius: 11px;
+    background: var(--grad);
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    transition: transform 0.36s var(--spring);
+  }
+  .seg-switch.signup .seg-pill { transform: translateX(100%); }
+  .seg-switch button {
+    position: relative;
+    z-index: 1;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px;
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+  .seg-switch button.active { color: #fff; }
+
+  .field { margin-bottom: 14px; animation: staggerIn 0.6s 0.34s var(--spring) both; }
+  .field label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 500; }
+  .input-box { position: relative; display: flex; align-items: center; }
+  .input-box svg.lead { position: absolute; left: 14px; color: var(--muted); transition: color 0.2s, transform 0.2s; pointer-events: none; }
+  .input-box input {
+    width: 100%;
+    padding: 13px 42px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(5, 8, 17, 0.78);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s, transform 0.2s;
+  }
+  .input-box input:focus {
+    border-color: var(--sky);
+    background: rgba(5, 8, 17, 0.96);
+    box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.16);
+    transform: translateY(-1px);
+  }
+  .input-box:focus-within svg.lead { color: var(--sky); transform: scale(1.1); }
+  .eye-btn { position: absolute; right: 8px; background: transparent; border: 0; color: var(--muted); padding: 7px; cursor: pointer; display: grid; place-items: center; }
+
+  .go-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    border: 0;
+    border-radius: 15px;
+    background: var(--grad);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 12px 28px rgba(99, 102, 241, 0.4);
+    transition: transform 0.18s var(--spring), opacity 0.2s, background 0.3s;
+    animation: staggerIn 0.6s 0.4s var(--spring) both;
+  }
+  .go-btn:hover { transform: translateY(-2px); }
+  .go-btn:active { transform: scale(0.97); }
+  .go-btn:disabled { opacity: 0.85; cursor: not-allowed; }
+  .go-btn.ok { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45); }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.4px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spinHalo 0.7s linear infinite;
+  }
+
+  @keyframes staggerIn {
+    0% { opacity: 0; transform: translateY(18px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg { margin-top: 12px; font-size: 13px; text-align: center; min-height: 18px; color: #fca5a5; line-height: 1.4; }
+  .msg.ok { color: #86efac; }
+
+  .sync-pill {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    font-size: 12.5px;
+    color: #bae6fd;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    line-height: 1.4;
+    animation: staggerIn 0.6s 0.46s var(--spring) both;
+  }
+
+  /* ===== MAIN WORKSPACE ===== */
+  #app {
+    position: relative;
+    z-index: 2;
+    max-width: 960px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 112px;
+    animation: appEnter 0.6s var(--spring) both;
+  }
+  @keyframes appEnter {
+    0% { opacity: 0; transform: translateY(18px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .top-shell {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 12px 14px 10px;
+    background: linear-gradient(180deg, rgba(6, 8, 15, 0.96) 72%, rgba(6, 8, 15, 0));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .search-pill-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(20, 26, 42, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 6px 8px 6px 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .search-pill-bar:focus-within {
+    border-color: var(--sky);
+    box-shadow: 0 10px 30px rgba(56, 189, 248, 0.2);
+  }
+  .brand-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.07);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .brand-dot {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--grad);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45);
+  }
+  .brand-name { font-family: "Plus Jakarta Sans", sans-serif; font-size: 13.5px; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; }
+  .search-pill-bar input { flex: 1; min-width: 0; border: 0; background: transparent; color: #fff; font-family: inherit; font-size: 14.5px; outline: none; }
+  .search-pill-bar input::placeholder { color: #7e8ba3; }
+
+  .pill-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.18s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .icon-btn:active { transform: scale(0.9); }
+
+  .avatar-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    background: var(--grad);
+    color: #fff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    transition: transform 0.2s var(--spring);
+  }
+  .avatar-btn:active { transform: scale(0.9); }
+
+  /* ===== UPGRADED DASHBOARD HERO VAULT BANNER ===== */
+  .hero-wrap {
+    padding: 4px 16px 8px;
+    animation: cardPop 0.55s var(--spring) both;
+  }
+  .hero-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 18px 18px 16px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(99, 102, 241, 0.15) 55%, rgba(168, 85, 247, 0.16) 100%);
+    border: 1px solid rgba(125, 211, 252, 0.24);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  }
+  .hero-card::before {
+    content: "";
+    position: absolute;
+    top: -60%; right: -20%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hero-greet {
+    font-size: 13px;
+    color: #bae6fd;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px #34d399;
+    animation: pulseLive 1.8s ease-in-out infinite;
+  }
+  @keyframes pulseLive { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.5; } }
+  .hero-title {
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin-top: 2px;
+    letter-spacing: 0.2px;
+  }
+  .hero-chart-pill {
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: rgba(7, 10, 19, 0.55);
+    border: 1px solid rgba(255,255,255,0.1);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .hero-size {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+  .hero-count { font-size: 11.5px; color: #cbd5e1; }
+
+  .hero-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.09);
+  }
+  .hs-item {
+    background: rgba(7, 10, 19, 0.38);
+    border-radius: 12px;
+    padding: 7px 10px;
+  }
+  .hs-lbl { font-size: 11px; color: #94a3b8; }
+  .hs-val { font-size: 13.5px; font-weight: 700; color: #f8fafc; margin-top: 1px; }
+
+  .path-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px 10px;
+    animation: fadeSlideDown 0.3s ease both;
+  }
+  @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .back-btn {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.18s;
+  }
+  .back-btn:active { transform: scale(0.9); }
+
+  .crumbs { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .crumbs::-webkit-scrollbar { display: none; }
+  .crumb {
+    flex: none;
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 10px;
+    transition: 0.2s;
+  }
+  .crumb.active { color: #fff; background: rgba(255,255,255,0.08); }
+  .crumb-sep { color: #475569; font-size: 14px; }
+
+  .view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .vt-btn {
+    width: 30px; height: 28px;
+    border-radius: 9px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .vt-btn.on { background: var(--grad); color: #fff; }
+
+  .dash-head { padding: 12px 18px 10px; display: flex; align-items: center; justify-content: space-between; }
+  .dash-title { font-size: 16.5px; font-weight: 700; color: #f1f5f9; letter-spacing: 0.2px; }
+  .dash-link {
+    background: transparent;
+    border: 0;
+    color: var(--sky);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+
+  /* RECENT CAROUSEL */
+  .recent-strip {
+    display: flex;
+    gap: 12px;
+    padding: 2px 16px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .recent-strip::-webkit-scrollbar { display: none; }
+
+  .rec-card {
+    flex: none;
+    width: 158px;
+    height: 196px;
+    border-radius: 22px;
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    scroll-snap-align: start;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    transition: transform 0.25s var(--spring), border-color 0.25s;
+    animation: cardPop 0.5s var(--spring) both;
+  }
+  .rec-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
+  .rec-card:active { transform: scale(0.96); }
+
+  .rec-media {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #161d2f 0%, #0d121f 100%);
+  }
+  .rec-media img, .rec-media video { width: 100%; height: 100%; object-fit: cover; }
+  .rec-doc-ic {
+    width: 56px; height: 56px;
+    border-radius: 18px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--sky);
+    display: grid;
+    place-items: center;
+    margin-bottom: 24px;
+  }
+  .rec-dots {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(15, 20, 34, 0.72);
+    backdrop-filter: blur(6px);
+    color: #f8fafc;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .rec-play {
+    position: absolute;
+    top: 10px; left: 10px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(15, 20, 34, 0.72);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .rec-foot {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 28px 12px 11px;
+    background: linear-gradient(transparent, rgba(7, 9, 15, 0.94) 65%);
+  }
+  .rec-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+
+  /* CATEGORIES 2x2 (ONLY ছবি, ভিডিও, ফাইল, ফোল্ডার) */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 0 16px 12px;
+  }
+  .cat-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(21, 26, 40, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 15px 14px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    cursor: pointer;
+    text-align: left;
+    color: #fff;
+    font-family: inherit;
+    transition: transform 0.25s var(--spring), border-color 0.25s, background 0.25s;
+    animation: cardPop 0.5s var(--spring) both;
+  }
+  .cat-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(255,255,255,0.07), transparent 62%);
+    pointer-events: none;
+  }
+  .cat-card:hover { transform: translateY(-3px); background: rgba(27, 34, 52, 0.96); border-color: var(--border-glow); }
+  .cat-card:active { transform: scale(0.96); }
+
+  .cat-ic {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: transform 0.3s var(--spring);
+  }
+  .cat-card:hover .cat-ic { transform: scale(1.1) rotate(-4deg); }
+  .cat-img .cat-ic { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+  .cat-vid .cat-ic { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+  .cat-oth .cat-ic { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+  .cat-fld .cat-ic { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+
+  .cat-info { min-width: 0; flex: 1; }
+  .cat-name { font-size: 15px; font-weight: 700; color: #f8fafc; line-height: 1.2; }
+  .cat-meta { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* EXPLORER HEAD & LIST/GRID */
+  .explorer-head { padding: 8px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .exp-label { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .new-fld-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.12);
+    color: #fcd34d;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 0.18s;
+  }
+  .new-fld-chip:active { transform: scale(0.95); }
+
+  .list-stack { display: flex; flex-direction: column; padding: 0 10px; gap: 4px; }
+  .row-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(16, 21, 34, 0.55);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.18s var(--spring);
+    animation: rowSlideIn 0.38s var(--spring) both;
+  }
+  .row-item:hover { background: rgba(24, 31, 49, 0.85); border-color: rgba(255, 255, 255, 0.08); transform: translateX(3px); }
+  .row-item:active { transform: scale(0.985); }
+
+  @keyframes rowSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardPop { from { opacity: 0; transform: translateY(16px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .row-thumb {
+    width: 46px; height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .row-thumb img, .row-thumb video { width: 100%; height: 100%; object-fit: cover; }
+  .fld-b { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+  .fld-p { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+  .fld-g { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+  .fld-a { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+  .fld-r { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+  .row-mid { min-width: 0; flex: 1; }
+  .row-name { font-size: 15px; font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .row-date { font-size: 11.5px; color: #64748b; flex-shrink: 0; }
+
+  .dots-btn {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .dots-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+  .folder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px 14px; }
+  @media (min-width: 640px) { .folder-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 900px) { .folder-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .fld-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    transition: transform 0.2s var(--spring), border-color 0.2s;
+    animation: cardPop 0.42s var(--spring) both;
+  }
+  .fld-card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+  .fld-card:active { transform: scale(0.96); }
+  .fld-ic { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; }
+  .fld-info { min-width: 0; flex: 1; }
+  .fld-name { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fld-sub { font-size: 11.5px; color: var(--muted); }
+
+  .file-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px; }
+  @media (min-width: 640px) { .file-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 16px; } }
+  @media (min-width: 900px) { .file-grid { grid-template-columns: repeat(5, 1fr); } }
+
+  .it {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s var(--spring), border-color 0.2s;
+    animation: cardPop 0.42s var(--spring) both;
+  }
+  .it:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+  .it:active { transform: scale(0.95); }
+  .it img, .it video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .it .doc-thumb { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--sky); }
+  .it .ext { font-family: "Plus Jakarta Sans", sans-serif; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(56, 189, 248, 0.14); color: #7dd3fc; text-transform: uppercase; }
+  .it .nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 8px 6px; background: linear-gradient(transparent, rgba(5, 8, 17, 0.92)); font-size: 11.5px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .it .play-bd { position: absolute; top: 7px; left: 7px; width: 24px; height: 24px; border-radius: 50%; background: rgba(5, 8, 17, 0.72); backdrop-filter: blur(4px); display: grid; place-items: center; color: #fff; }
+  .it .it-menu { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 8px; border: 0; background: rgba(5, 8, 17, 0.65); backdrop-filter: blur(4px); color: #e2e8f0; display: grid; place-items: center; cursor: pointer; }
+
+  .storage-footer {
+    margin: 18px 16px 0;
+    padding: 12px 15px;
+    border-radius: 16px;
+    background: rgba(19, 24, 38, 0.72);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .storage-footer strong { color: #e2e8f0; }
+
+  .skel-row {
+    height: 64px;
+    margin: 6px 14px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #111624 25%, #1c253d 50%, #111624 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  #empty { text-align: center; padding: 52px 20px; color: var(--muted); animation: cardPop 0.4s var(--spring); }
+  .empty-ic { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 22px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; color: var(--amber); }
+  #empty h3 { font-size: 17px; color: #f1f5f9; margin-bottom: 5px; }
+  #empty p { font-size: 13.5px; line-height: 1.5; }
+
+  .fab-dock { position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 15; display: flex; align-items: center; gap: 10px; }
+  .fab-main {
+    height: 58px;
+    padding: 0 20px;
+    border-radius: 20px;
+    border: 0;
+    background: var(--grad);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 14px 34px rgba(99, 102, 241, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), box-shadow 0.2s;
+  }
+  .fab-main:hover { transform: translateY(-3px); }
+  .fab-main:active { transform: scale(0.92); }
+
+  /* ===== SHEETS & MODALS ===== */
+  .backdrop { position: fixed; inset: 0; background: rgba(3, 6, 14, 0.76); backdrop-filter: blur(10px); z-index: 35; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+  @media (min-width: 540px) { .backdrop { align-items: center; } }
+
+  .sheet {
+    width: 100%;
+    max-width: 400px;
+    background: #101626;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 20px;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.75);
+    animation: sheetUp 0.32s var(--spring);
+  }
+  @keyframes sheetUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .sheet h3 { font-size: 18px; margin-bottom: 6px; }
+  .sheet p.sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  .act-item {
+    width: 100%;
+    padding: 13px 14px;
+    margin-bottom: 9px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.16s, background 0.16s;
+  }
+  .act-item:active { transform: scale(0.98); }
+  .act-item:last-child { margin-bottom: 0; }
+  .act-item.danger { color: #fca5a5; border-color: rgba(239,68,68,0.22); background: rgba(239,68,68,0.08); }
+  .act-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+
+  .s-input {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(5, 8, 17, 0.85);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .s-input:focus { border-color: var(--sky); }
+
+  .color-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .c-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.18s var(--spring); }
+  .c-dot.on { border-color: #fff; transform: scale(1.16); }
+
+  .s-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-sec { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: #e2e8f0; font-family: inherit; font-weight: 600; cursor: pointer; }
+  .btn-ok { padding: 12px; border-radius: 14px; border: 0; background: var(--grad); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
+  .btn-del { padding: 12px; border-radius: 14px; border: 0; background: var(--danger); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
+
+  #uploadBox {
+    position: fixed;
+    left: 16px; right: 16px;
+    bottom: calc(94px + env(safe-area-inset-bottom));
+    max-width: 420px;
+    margin: 0 auto;
+    background: rgba(16, 22, 38, 0.96);
+    border: 1px solid var(--border-glow);
+    border-radius: 18px;
+    padding: 14px 16px;
+    z-index: 25;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    animation: sheetUp 0.25s var(--spring);
+  }
+  .up-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; gap: 8px; }
+  .up-row span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .up-bg { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .up-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #6366f1, #a855f7); border-radius: 99px; transition: width 0.25s; }
+
+  /* Preview Modal + Landscape Video Rotate */
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 14, 0.96);
+    backdrop-filter: blur(20px);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    animation: appEnter 0.28s var(--spring);
+  }
+  .m-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 10px; }
+  .m-title { min-width: 0; flex: 1; }
+  .m-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-sub { font-size: 12px; color: var(--muted); }
+  #mbody { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+  #mbody img, #mbody video { max-width: 100%; max-height: 100%; border-radius: 14px; }
+
+  #modal.vid-landscape .m-top,
+  #modal.vid-landscape .m-bar { display: none; }
+  #modal.vid-landscape #mbody { position: fixed; inset: 0; padding: 0; background: #000; overflow: hidden; }
+  #modal.vid-landscape.css-rot #mbody video {
+    flex: none;
+    width: 100vh;
+    height: 100vw;
+    max-width: none;
+    max-height: none;
+    transform: rotate(90deg);
+    border-radius: 0;
+    object-fit: contain;
+    background: #000;
+  }
+  #rotExitBtn {
+    position: fixed;
+    top: 42px;
+    right: 6px;
+    z-index: 55;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    transform: rotate(90deg);
+    cursor: pointer;
+  }
+
+  .prev-card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px; text-align: center; width: 100%; max-width: 340px; }
+  .prev-card audio { width: 100%; margin-top: 16px; }
+  .m-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: rgba(5, 8, 17, 0.9); }
+  .m-btn { padding: 10px 6px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); color: #f8fafc; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .m-btn.dl { background: var(--grad); border: 0; }
+  .m-btn.del { color: #fca5a5; border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.1); }
+
+  #toastWrap { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 65; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast { background: rgba(16, 22, 38, 0.96); border: 1px solid var(--border-glow); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); white-space: nowrap; animation: sheetUp 0.25s var(--spring); }
+</style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="aurora-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ===== EPIC "WELCOME TO NAIM FILE" ANIMATION OVERLAY ===== -->
+<div id="unlockOverlay">
+  <div class="w-particles">
+    <span class="w-dot"></span>
+    <span class="w-dot"></span>
+    <span class="w-dot"></span>
+    <span class="w-dot"></span>
+    <span class="w-dot"></span>
+  </div>
+  <div class="unlock-stage">
+    <div class="shockwave shockwave-1"></div>
+    <div class="shockwave shockwave-2"></div>
+    <div class="unlock-halo"></div>
+    <div class="unlock-orb">
+      <svg width="44" height="44" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/>
+      </svg>
+    </div>
+  </div>
+  <div class="welcome-kicker">NAIM 📈 SECURE VAULT</div>
+  <div class="unlock-title">Welcome to Naim File</div>
+  <div class="unlock-sub">আপনার ফাইল ও ফোল্ডার প্রস্তুত হচ্ছে...</div>
+  <div class="unlock-bar"><div class="unlock-bar-fill"></div></div>
+</div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<section id="auth">
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="emblem-wrap">
+        <div class="emblem-pulse"></div>
+        <div class="emblem-ring"></div>
+        <div class="emblem-core">
+          <svg width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4" viewBox="0 0 24 24">
+            <path class="chart-draw" stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="auth-title">NAIM <span>📈</span></h1>
+      <p class="auth-sub">আপনার ফোল্ডার, ছবি, ভিডিও ও ফাইলের স্মার্ট ভল্ট</p>
+
+      <div class="seg-switch" id="segSwitch">
+        <div class="seg-pill"></div>
+        <button type="button" id="tabLogin" class="active">লগইন</button>
+        <button type="button" id="tabSignup">নতুন অ্যাকাউন্ট</button>
+      </div>
+
+      <div class="field">
+        <label for="em">লগইন আইডি (ইমেইল)</label>
+        <div class="input-box">
+          <svg class="lead" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <input id="em" type="email" placeholder="example@gmail.com" autocomplete="email">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pw">পাসওয়ার্ড</label>
+        <div class="input-box">
+          <svg class="lead" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <input id="pw" type="password" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" autocomplete="current-password">
+          <button type="button" class="eye-btn" id="togglePw" aria-label="পাসওয়ার্ড দেখুন">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="go-btn" id="go">
+        <span id="goText">লগইন করুন</span>
+      </button>
+      <div class="msg" id="amsg"></div>
+
+      <div class="sync-pill">
+        <svg width="18" height="18" style="flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+        <span>এই লগইন আইডি ও পাসওয়ার্ড দিয়ে যেকোনো ফোনে আপনার সব ফোল্ডার ও ফাইল পাবেন।</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MAIN APP ===== -->
+<section id="app" class="hidden">
+  <div class="top-shell">
+    <div class="search-pill-bar">
+      <div class="brand-badge" id="homeBrandBtn" title="হোম ড্যাশবোর্ড">
+        <div class="brand-dot">
+          <svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/>
+          </svg>
+        </div>
+        <span class="brand-name">NAIM 📈</span>
+      </div>
+
+      <input id="search" type="search" placeholder="ফোল্ডার বা ফাইল খুঁজুন...">
+
+      <div class="pill-actions">
+        <button class="icon-btn" id="refreshBtn" title="রিফ্রেশ">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+        <button class="avatar-btn" id="accBtn" title="অ্যাকাউন্ট">N</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="path-bar hidden" id="pathBar">
+    <button class="back-btn" id="backBtn" aria-label="পেছনে যান">
+      <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="view-toggle">
+      <button class="vt-btn on" id="vtList" title="লিস্ট ভিউ">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="vt-btn" id="vtGrid" title="গ্রিড ভিউ">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- UPGRADED DASHBOARD -->
+  <div id="dashboardView">
+    <!-- Hero Vault Overview Card -->
+    <div class="hero-wrap">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-greet"><span class="live-dot"></span><span id="heroGreet">স্বাগতম, Naim File</span></div>
+            <div class="hero-title">আপনার ব্যক্তিগত ক্লাউড ভল্ট</div>
+          </div>
+          <div class="hero-chart-pill">
+            <div class="hero-size" id="heroTotalSize">0 KB</div>
+            <div class="hero-count" id="heroTotalCount">0 আইটেম</div>
+          </div>
+        </div>
+        <div class="hero-stats-row">
+          <div class="hs-item">
+            <div class="hs-lbl">ফোল্ডার</div>
+            <div class="hs-val" id="hsFld">0 টি</div>
+          </div>
+          <div class="hs-item">
+            <div class="hs-lbl">ছবি ও ভিডিও</div>
+            <div class="hs-val" id="hsMedia">0 টি</div>
+          </div>
+          <div class="hs-item">
+            <div class="hs-lbl">অন্যান্য ফাইল</div>
+            <div class="hs-val" id="hsDocs">0 টি</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="recentSection" class="hidden">
+      <div class="dash-head">
+        <span class="dash-title">সাম্প্রতিক (Recent)</span>
+        <button class="dash-link" id="seeAllRecentBtn">সব দেখুন</button>
+      </div>
+      <div class="recent-strip" id="recentTrack"></div>
+    </div>
+
+    <div id="categoriesSection">
+      <div class="dash-head">
+        <span class="dash-title">ক্যাটাগরি (Categories)</span>
+      </div>
+      <div class="cat-grid">
+        <button class="cat-card cat-img" data-cat="img" style="animation-delay:0.04s">
+          <div class="cat-ic">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div class="cat-info">
+            <div class="cat-name">ছবি</div>
+            <div class="cat-meta" id="statImg">হিসাব হচ্ছে...</div>
+          </div>
+        </button>
+
+        <button class="cat-card cat-vid" data-cat="vid" style="animation-delay:0.09s">
+          <div class="cat-ic">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div class="cat-info">
+            <div class="cat-name">ভিডিও</div>
+            <div class="cat-meta" id="statVid">হিসাব হচ্ছে...</div>
+          </div>
+        </button>
+
+        <button class="cat-card cat-oth" data-cat="oth" style="animation-delay:0.14s">
+          <div class="cat-ic">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <div class="cat-info">
+            <div class="cat-name">ফাইল</div>
+            <div class="cat-meta" id="statOth">হিসাব হচ্ছে...</div>
+          </div>
+        </button>
+
+        <button class="cat-card cat-fld" data-cat="fld" style="animation-delay:0.19s">
+          <div class="cat-ic">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+            </svg>
+          </div>
+          <div class="cat-info">
+            <div class="cat-name">ফোল্ডার</div>
+            <div class="cat-meta" id="statFld">হিসাব হচ্ছে...</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPLORER -->
+  <div class="explorer-head">
+    <span class="exp-label" id="expLabel"><span>ফোল্ডার ও ফাইলসমূহ</span></span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="new-fld-chip" id="quickFolderBtn">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        নতুন ফোল্ডার
+      </button>
+      <div class="view-toggle" id="homeViewToggle">
+        <button class="vt-btn on" id="hVtList" title="লিস্ট ভিউ">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="vt-btn" id="hVtGrid" title="গ্রিড ভিউ">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="skeletonWrap" class="hidden">
+    <div class="skel-row"></div>
+    <div class="skel-row"></div>
+    <div class="skel-row"></div>
+    <div class="skel-row"></div>
+  </div>
+
+  <div id="listContainer" class="list-stack"></div>
+  <div id="gridFolders" class="folder-grid hidden"></div>
+  <div id="gridFiles" class="file-grid hidden"></div>
+
+  <div id="empty" class="hidden">
+    <div class="empty-ic">
+      <svg width="32" height="32" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+      </svg>
+    </div>
+    <h3>এখানে এখনো কিছু নেই</h3>
+    <p>নিচের + বাটনে চাপ দিয়ে ফোল্ডার বানান অথবা ছবি, ভিডিও ও ফাইল আপলোড করুন।</p>
+  </div>
+
+  <div class="storage-footer" id="storageFooter">
+    <span>ভল্ট: <strong id="footerPath">/NAIM</strong></span>
+    <span>মোট: <strong id="footerSummary">0 ফোল্ডার • 0 ফাইল</strong></span>
+  </div>
+
+  <div class="fab-dock">
+    <button class="fab-main" id="fab" aria-label="যোগ করুন">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+      <span>যোগ করুন</span>
+    </button>
+  </div>
+  <input type="file" id="fi" multiple class="hidden">
+</section>
+
+<!-- ACTION SHEET -->
+<div id="actionSheet" class="backdrop hidden">
+  <div class="sheet">
+    <h3>আপনি কী করতে চান?</h3>
+    <p class="sub" id="sheetLoc">বর্তমান অবস্থান: হোম</p>
+    <button class="act-item" id="actNewFolder">
+      <div class="act-ic" style="background:rgba(245,158,11,0.16);color:#fbbf24">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        </svg>
+      </div>
+      <div>
+        <div>নতুন ফোল্ডার তৈরি করুন</div>
+        <div style="font-size:12px;color:#94a3b8;font-weight:400">কাজের নাম দিয়ে আলাদা ফোল্ডার বানান</div>
+      </div>
+    </button>
+    <button class="act-item" id="actUpload">
+      <div class="act-ic" style="background:rgba(56,189,248,0.16);color:#38bdf8">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+        </svg>
+      </div>
+      <div>
+        <div>ছবি / ভিডিও / ফাইল আপলোড</div>
+        <div style="font-size:12px;color:#94a3b8;font-weight:400">ফোন থেকে নিরাপদ ভল্টে রাখুন</div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- FOLDER MODAL -->
+<div id="folderModal" class="backdrop hidden">
+  <div class="sheet">
+    <h3 id="fldModalTitle">নতুন ফোল্ডার</h3>
+    <p class="sub">আপনার কাজের বা প্রজেক্টের নাম লিখুন</p>
+    <input id="fldNameInput" class="s-input" type="text" placeholder="যেমন: অফিসের কাজ, পার্সোনাল...">
+    <div style="font-size:12.5px;color:#94a3b8;margin-bottom:8px">ফোল্ডারের কালার বেছে নিন</div>
+    <div class="color-row" id="colorRow">
+      <button type="button" class="c-dot on" data-c="a" style="background:#fbbf24"></button>
+      <button type="button" class="c-dot" data-c="b" style="background:#38bdf8"></button>
+      <button type="button" class="c-dot" data-c="p" style="background:#c084fc"></button>
+      <button type="button" class="c-dot" data-c="g" style="background:#4ade80"></button>
+      <button type="button" class="c-dot" data-c="r" style="background:#fb7185"></button>
+    </div>
+    <div class="s-btns">
+      <button class="btn-sec" id="fldCancel">বাতিল</button>
+      <button class="btn-ok" id="fldSave">তৈরি করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILE MODAL -->
+<div id="fileModal" class="backdrop hidden">
+  <div class="sheet">
+    <h3 id="fileModalTitle">ফাইলের নাম</h3>
+    <p class="sub" id="fileModalSub">আপনি চাইলে এই ফাইলের জন্য নিজের মতো নাম দিতে পারেন</p>
+    <input id="fileNameInput" class="s-input" type="text" placeholder="ফাইলের নাম লিখুন...">
+    <div class="s-btns">
+      <button class="btn-sec" id="fileCancel">বাতিল</button>
+      <button class="btn-ok" id="fileSave">সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctxModal" class="backdrop hidden">
+  <div class="sheet">
+    <h3 id="ctxTitle" style="word-break:break-word">অপশন</h3>
+    <p class="sub" id="ctxSub"></p>
+    <button class="act-item" id="ctxOpen">খুলুন</button>
+    <button class="act-item" id="ctxRename">নাম পরিবর্তন করুন (Rename)</button>
+    <button class="act-item hidden" id="ctxDownload">ডাউনলোড করুন</button>
+    <button class="act-item danger" id="ctxDelete">মুছে ফেলুন (Delete)</button>
+  </div>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div id="accModal" class="backdrop hidden">
+  <div class="sheet">
+    <h3>NAIM 📈 অ্যাকাউন্ট</h3>
+    <p class="sub" id="accEmail" style="word-break:break-all"></p>
+    <button class="act-item" id="copyAccBtn">লগইন আইডি কপি করুন</button>
+    <button class="act-item danger" id="lo">লগআউট করুন</button>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div id="confirmBox" class="backdrop hidden">
+  <div class="sheet">
+    <h3 id="confirmTitle">মুছে ফেলবেন?</h3>
+    <p class="sub" id="confirmMsg">এটি স্থায়ীভাবে মুছে যাবে।</p>
+    <div class="s-btns">
+      <button class="btn-sec" id="cCancel">বাতিল</button>
+      <button class="btn-del" id="cOk">হ্যাঁ, মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD PROGRESS -->
+<div id="uploadBox" class="hidden">
+  <div class="up-row">
+    <span id="upText">আপলোড হচ্ছে...</span>
+    <span id="upPct">0%</span>
+  </div>
+  <div class="up-bg"><div class="up-fill" id="upFill"></div></div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="modal" class="hidden">
+  <div class="m-top">
+    <div class="m-title">
+      <div class="m-name" id="mName"></div>
+      <div class="m-sub" id="mSub"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <button class="icon-btn hidden" id="rotBtn" title="কাত করুন" style="color:#38bdf8">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="cl" aria-label="বন্ধ করুন">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <button id="rotExitBtn" class="hidden">↻ সোজা করুন</button>
+  <div id="mbody"></div>
+  <div class="m-bar">
+    <button class="m-btn dl" id="dl">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      ডাউনলোড
+    </button>
+    <button class="m-btn" id="ren">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      নাম বদলান
+    </button>
+    <button class="m-btn" id="sh">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+      শেয়ার
+    </button>
+    <button class="m-btn del" id="del">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      ডিলিট
+    </button>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
+
+<script>
+// ====== Supabase কনফিগারেশন ======
+const SUPABASE_URL = "https://ibmrhikekjpqudjhsknr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FPq5rfF6lMrymnndwck50w_yPcH5zM9";
+const BUCKET = "naim-files";
+// =================================
+
+const $ = id => document.getElementById(id);
+let sb, user, signup = false;
+let filter = "all";       // "all" | "img" | "vid" | "oth" | "fld" | "recent"
+let viewMode = "list";    // "list" | "grid"
+let stack = [];
+let folders = [], files = [], current = null;
+let vaultFiles = [];
+let vaultFoldersCount = 0;
+let folderCountsMap = {};
+let selectedColor = "a";
+let folderEditTarget = null;
+let fileModalAction = null;
+let pendingConfirm = null;
+let ctxTarget = null;
+
+function toB64(str) {
+  const bytes = new TextEncoder().encode(str.slice(0, 95));
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromB64(b64) {
+  try {
+    let s = b64.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  } catch { return b64; }
+}
+
+function decodeFolder(rawKey) {
+  const m = rawKey.match(/^fld_([bpgar])_([A-Za-z0-9_-]+)$/);
+  if (m) return { color: m[1], name: fromB64(m[2]) };
+  return { color: "a", name: rawKey };
+}
+function encodeFolder(name, color) {
+  return `fld_${color}_${toB64(name)}`;
+}
+
+function decodeFile(rawKey) {
+  const m = rawKey.match(/^\d+_u_([A-Za-z0-9_-]+)(?:\.[A-Za-z0-9]+)?$/);
+  if (m) return fromB64(m[1]);
+  return rawKey.replace(/^\d+_/, "");
+}
+function encodeFileKey(displayName, origExt) {
+  const cleanExt = (origExt || "").replace(/[^A-Za-z0-9]/g, "").toLowerCase();
+  const extPart = cleanExt ? "." + cleanExt : "";
+  return `${Date.now()}_u_${toB64(displayName)}${extPart}`;
+}
+
+function getExt(n) { return (n.split(".").pop() || "").toLowerCase(); }
+function kind(n) {
+  const e = getExt(n);
+  if (["jpg","jpeg","png","gif","webp","bmp","heic","svg","avif"].includes(e)) return "img";
+  if (["mp4","mkv","webm","mov","3gp","avi","m4v"].includes(e)) return "vid";
+  return "oth";
+}
+function isAudio(n) {
+  return ["mp3","wav","m4a","aac","ogg","flac"].includes(getExt(n));
+}
+function formatSize(b) {
+  if (!b) return "0 KB";
+  if (b >= 1073741824) return (b / 1073741824).toFixed(2) + " GB";
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + " MB";
+  return Math.max(1, Math.ceil(b / 1024)) + " KB";
+}
+function formatDate(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  } catch { return ""; }
+}
+function currentPrefix() {
+  return [user.id, ...stack.map(s => s.key)].join("/");
+}
+function toast(t) {
+  const d = document.createElement("div");
+  d.className = "toast";
+  d.textContent = t;
+  $("toastWrap").appendChild(d);
+  setTimeout(() => d.remove(), 2600);
+}
+
+// ===== WELCOME TO NAIM FILE ANIMATION =====
+function showWelcomeAndEnter() {
+  const ov = $("unlockOverlay");
+  ov.classList.remove("fade-out");
+  ov.classList.add("show");
+
+  // পেছনে ড্যাশবোর্ড ও ফাইলগুলো লোড হতে থাকবে
+  enter();
+
+  // ১.৪৫ সেকেন্ড পর সুন্দরভাবে ওভারলে সরে যাবে
+  setTimeout(() => {
+    ov.classList.add("fade-out");
+    setTimeout(() => {
+      ov.classList.remove("show", "fade-out");
+    }, 450);
+  }, 1450);
+}
+
+// ===== INIT & AUTH =====
+async function init() {
+  if (typeof supabase === "undefined") {
+    $("amsg").textContent = "ইন্টারনেট সংযোগ চালু আছে কিনা দেখুন (সার্ভার লোড হয়নি)।";
+    return;
+  }
+  if (!SUPABASE_URL || SUPABASE_URL.startsWith("YOUR_")) {
+    $("amsg").textContent = "Supabase URL ও Key বসানো নেই।";
+    $("go").disabled = true;
+    return;
+  }
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) {
+    user = data.session.user;
+    showWelcomeAndEnter(); // আগে থেকে লগইন থাকলেও Welcome to Naim File অ্যানিমেশন দেখাবে!
+  }
+}
+
+function setMode(isSign) {
+  signup = isSign;
+  $("segSwitch").classList.toggle("signup", signup);
+  $("tabLogin").classList.toggle("active", !signup);
+  $("tabSignup").classList.toggle("active", signup);
+  $("goText").textContent = signup ? "নতুন অ্যাকাউন্ট খুলুন" : "লগইন করুন";
+  $("amsg").textContent = "";
+}
+$("tabLogin").onclick = () => setMode(false);
+$("tabSignup").onclick = () => setMode(true);
+$("togglePw").onclick = () => { $("pw").type = $("pw").type === "password" ? "text" : "password"; };
+
+async function doAuth() {
+  const m = $("amsg");
+  m.className = "msg"; m.textContent = "";
+  if (!sb) { m.textContent = "ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।"; return; }
+  const email = $("em").value.trim(), password = $("pw").value;
+  if (!email || !email.includes("@")) { m.textContent = "সঠিক ইমেইল লিখুন।"; return; }
+  if (password.length < 6) { m.textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।"; return; }
+
+  const btn = $("go");
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div><span>যাচাই করা হচ্ছে...</span>';
+
+  try {
+    if (signup) {
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (!data.session) {
+        m.className = "msg ok";
+        m.textContent = "ইমেইলে কনফার্মেশন লিংক গেছে। কনফার্ম করে লগইন করুন।";
+        btn.disabled = false;
+        btn.innerHTML = '<span id="goText">নতুন অ্যাকাউন্ট খুলুন</span>';
+      } else {
+        user = data.user;
+        playSuccessAndEnter();
+      }
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      user = data.user;
+      playSuccessAndEnter();
+    }
+  } catch (e) {
+    m.textContent = e.message || "লগইন করতে সমস্যা হয়েছে";
+    btn.disabled = false;
+    btn.innerHTML = `<span id="goText">${signup ? "নতুন অ্যাকাউন্ট খুলুন" : "লগইন করুন"}</span>`;
+  }
+}
+
+function playSuccessAndEnter() {
+  const btn = $("go");
+  btn.classList.add("ok");
+  btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>লগইন সফল!</span>';
+  $("auth").classList.add("leaving");
+
+  setTimeout(() => {
+    showWelcomeAndEnter();
+  }, 240);
+}
+
+$("go").onclick = doAuth;
+$("pw").addEventListener("keydown", e => { if (e.key === "Enter") doAuth(); });
+$("em").addEventListener("keydown", e => { if (e.key === "Enter") $("pw").focus(); });
+
+function enter() {
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  const mail = user.email || "NAIM";
+  const shortName = mail.split("@")[0];
+  $("accBtn").textContent = mail.charAt(0).toUpperCase();
+  $("accEmail").textContent = mail;
+  $("heroGreet").textContent = `স্বাগতম, ${shortName}`;
+  load();
+}
+
+// ===== VIEW MODE & NAVIGATION =====
+function setViewMode(mode) {
+  viewMode = mode;
+  $("vtList").classList.toggle("on", mode === "list");
+  $("vtGrid").classList.toggle("on", mode === "grid");
+  $("hVtList").classList.toggle("on", mode === "list");
+  $("hVtGrid").classList.toggle("on", mode === "grid");
+  render();
+}
+$("vtList").onclick = () => setViewMode("list");
+$("vtGrid").onclick = () => setViewMode("grid");
+$("hVtList").onclick = () => setViewMode("list");
+$("hVtGrid").onclick = () => setViewMode("grid");
+
+function goHome() {
+  filter = "all";
+  stack = [];
+  $("search").value = "";
+  load();
+}
+$("homeBrandBtn").onclick = goHome;
+$("backBtn").onclick = () => {
+  if (filter !== "all") {
+    filter = "all";
+    render();
+  } else if (stack.length > 0) {
+    stack.pop();
+    load();
+  }
+};
+
+document.querySelectorAll(".cat-card").forEach(btn => {
+  btn.onclick = () => {
+    filter = btn.dataset.cat;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+});
+$("seeAllRecentBtn").onclick = () => {
+  filter = "recent";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+function renderCrumbs() {
+  const c = $("crumbs");
+  c.innerHTML = "";
+
+  const home = document.createElement("button");
+  home.className = "crumb" + (stack.length === 0 && filter === "all" ? " active" : "");
+  home.textContent = "হোম";
+  home.onclick = goHome;
+  c.appendChild(home);
+
+  if (filter !== "all") {
+    const names = { img: "ছবি", vid: "ভিডিও", oth: "ফাইল", fld: "সব ফোল্ডার", recent: "সাম্প্রতিক" };
+    const sep = document.createElement("span");
+    sep.className = "crumb-sep";
+    sep.textContent = "›";
+    c.appendChild(sep);
+
+    const b = document.createElement("button");
+    b.className = "crumb active";
+    b.textContent = names[filter] || filter;
+    c.appendChild(b);
+    return;
+  }
+
+  stack.forEach((s, idx) => {
+    const sep = document.createElement("span");
+    sep.className = "crumb-sep";
+    sep.textContent = "›";
+    c.appendChild(sep);
+
+    const b = document.createElement("button");
+    b.className = "crumb" + (idx === stack.length - 1 ? " active" : "");
+    b.textContent = s.name;
+    b.onclick = () => {
+      if (idx < stack.length - 1) {
+        stack = stack.slice(0, idx + 1);
+        load();
+      }
+    };
+    c.appendChild(b);
+  });
+}
+
+// ===== LOAD & VAULT SCAN =====
+function buildFileObj(raw, prefix) {
+  const dName = decodeFile(raw.name);
+  return {
+    key: raw.name,
+    parentPrefix: prefix,
+    path: prefix + "/" + raw.name,
+    name: dName,
+    ext: getExt(dName) || getExt(raw.name),
+    size: (raw.metadata && raw.metadata.size) || 0,
+    created: raw.created_at || raw.updated_at || "",
+    type: kind(dName),
+    audio: isAudio(dName),
+    url: ""
+  };
+}
+
+async function signBatch(fileList) {
+  if (!fileList.length) return;
+  for (let i = 0; i < fileList.length; i += 80) {
+    const slice = fileList.slice(i, i + 80);
+    const { data: urls } = await sb.storage.from(BUCKET).createSignedUrls(slice.map(f => f.path), 3600);
+    (urls || []).forEach((u, idx) => {
+      if (slice[idx] && u && u.signedUrl) slice[idx].url = u.signedUrl;
+    });
+  }
+}
+
+async function load() {
+  renderCrumbs();
+  $("skeletonWrap").classList.remove("hidden");
+  $("listContainer").innerHTML = "";
+  $("gridFolders").innerHTML = "";
+  $("gridFiles").innerHTML = "";
+  $("empty").classList.add("hidden");
+
+  const prefix = currentPrefix();
+  const { data, error } = await sb.storage.from(BUCKET).list(prefix, {
+    limit: 1000,
+    sortBy: { column: "created_at", order: "desc" }
+  });
+
+  $("skeletonWrap").classList.add("hidden");
+  if (error) {
+    toast("লোড ত্রুটি: " + error.message);
+    return;
+  }
+
+  const rawFolders = (data || []).filter(x => x.id === null);
+  const rawFiles = (data || []).filter(x => x.id !== null && x.name !== ".emptyFolderPlaceholder");
+
+  folders = rawFolders.map(f => {
+    const dec = decodeFolder(f.name);
+    return {
+      key: f.name,
+      path: prefix + "/" + f.name,
+      name: dec.name,
+      color: dec.color,
+      created: f.created_at || f.updated_at || ""
+    };
+  });
+
+  files = rawFiles.map(f => buildFileObj(f, prefix));
+  await signBatch(files);
+
+  render();
+  scanVaultStats();
+}
+
+async function scanVaultStats() {
+  if (!user) return;
+  const collectedFiles = [];
+  const countsMap = {};
+  let totalFolders = 0;
+
+  async function walk(prefix, depth) {
+    if (depth > 4) return;
+    const { data } = await sb.storage.from(BUCKET).list(prefix, {
+      limit: 1000,
+      sortBy: { column: "created_at", order: "desc" }
+    });
+    const list = data || [];
+    const subFolders = list.filter(x => x.id === null);
+    const subFiles = list.filter(x => x.id !== null && x.name !== ".emptyFolderPlaceholder");
+
+    countsMap[prefix] = subFolders.length + subFiles.length;
+    totalFolders += subFolders.length;
+    subFiles.forEach(f => collectedFiles.push(buildFileObj(f, prefix)));
+
+    await Promise.all(subFolders.map(sf => walk(prefix + "/" + sf.name, depth + 1)));
+  }
+
+  await walk(user.id, 0);
+
+  collectedFiles.sort((a, b) => new Date(b.created || 0) - new Date(a.created || 0));
+  vaultFiles = collectedFiles;
+  vaultFoldersCount = totalFolders;
+  folderCountsMap = countsMap;
+
+  const recentTop = vaultFiles.slice(0, 16);
+  const needSign = recentTop.filter(rf => !rf.url);
+  if (needSign.length) await signBatch(needSign);
+
+  updateDashboardStats();
+  renderRecentStrip();
+
+  if (filter === "all") renderExplorerOnly();
+}
+
+function updateDashboardStats() {
+  const imgs = vaultFiles.filter(f => f.type === "img");
+  const vids = vaultFiles.filter(f => f.type === "vid");
+  const oths = vaultFiles.filter(f => f.type === "oth");
+
+  const totalBytes = vaultFiles.reduce((s, x) => s + (x.size || 0), 0);
+  const sumSize = arr => formatSize(arr.reduce((s, x) => s + (x.size || 0), 0));
+
+  $("heroTotalSize").textContent = formatSize(totalBytes);
+  $("heroTotalCount").textContent = `${vaultFiles.length} ফাইল • ${vaultFoldersCount} ফোল্ডার`;
+  $("hsFld").textContent = `${vaultFoldersCount} টি`;
+  $("hsMedia").textContent = `${imgs.length + vids.length} টি`;
+  $("hsDocs").textContent = `${oths.length} টি`;
+
+  $("statImg").textContent = imgs.length ? `${imgs.length} টি • ${sumSize(imgs)}` : "কোনো ছবি নেই";
+  $("statVid").textContent = vids.length ? `${vids.length} টি • ${sumSize(vids)}` : "কোনো ভিডিও নেই";
+  $("statOth").textContent = oths.length ? `${oths.length} টি • ${sumSize(oths)}` : "কোনো ফাইল নেই";
+  $("statFld").textContent = vaultFoldersCount ? `${vaultFoldersCount} টি ফোল্ডার` : "কোনো ফোল্ডার নেই";
+}
+
+function renderRecentStrip() {
+  const rec = vaultFiles.slice(0, 12);
+  $("recentSection").classList.toggle("hidden", rec.length === 0);
+  const track = $("recentTrack");
+  track.innerHTML = "";
+
+  rec.forEach((f, idx) => {
+    const card = document.createElement("div");
+    card.className = "rec-card";
+    card.style.animationDelay = Math.min(idx * 0.05, 0.35) + "s";
+
+    const media = document.createElement("div");
+    media.className = "rec-media";
+
+    if (f.type === "img" && f.url) {
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.src = f.url;
+      media.appendChild(img);
+    } else if (f.type === "vid" && f.url) {
+      const vid = document.createElement("video");
+      vid.preload = "metadata"; vid.muted = true; vid.playsInline = true;
+      vid.src = f.url + "#t=0.5";
+      media.appendChild(vid);
+      const p = document.createElement("div");
+      p.className = "rec-play";
+      p.innerHTML = '<svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+      card.appendChild(p);
+    } else {
+      const di = document.createElement("div");
+      di.className = "rec-doc-ic";
+      di.innerHTML = '<svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>';
+      media.appendChild(di);
+    }
+    card.appendChild(media);
+
+    const dots = document.createElement("button");
+    dots.className = "rec-dots";
+    dots.innerHTML = '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+    dots.onclick = e => { e.stopPropagation(); openCtx("file", f); };
+    card.appendChild(dots);
+
+    const foot = document.createElement("div");
+    foot.className = "rec-foot";
+    const nm = document.createElement("div");
+    nm.className = "rec-name";
+    nm.textContent = f.name;
+    const sbTxt = document.createElement("div");
+    sbTxt.className = "rec-sub";
+    sbTxt.textContent = formatSize(f.size) + (f.created ? " • " + formatDate(f.created) : "");
+    foot.appendChild(nm);
+    foot.appendChild(sbTxt);
+    card.appendChild(foot);
+
+    card.onclick = () => openPreview(f);
+    track.appendChild(card);
+  });
+}
+
+// ===== MAIN RENDER =====
+function render() {
+  renderCrumbs();
+  const q = $("search").value.trim().toLowerCase();
+  const isHomeDash = (stack.length === 0 && filter === "all" && !q);
+
+  $("dashboardView").classList.toggle("hidden", !isHomeDash);
+  $("pathBar").classList.toggle("hidden", isHomeDash);
+  $("homeViewToggle").classList.toggle("hidden", !isHomeDash);
+
+  const labelMap = {
+    all: stack.length ? stack[stack.length - 1].name : "আমার ফোল্ডার ও ফাইল",
+    img: "সব ছবি",
+    vid: "সব ভিডিও",
+    oth: "সব ডকুমেন্ট ও ফাইল",
+    fld: "ফোল্ডারসমূহ",
+    recent: "সাম্প্রতিক ফাইলসমূহ"
+  };
+  $("expLabel").textContent = q ? `"${q}" খোঁজার ফলাফল` : (labelMap[filter] || "ফোল্ডার ও ফাইল");
+
+  renderExplorerOnly();
+}
+
+async function renderExplorerOnly() {
+  const q = $("search").value.trim().toLowerCase();
+  let visFolders = [];
+  let visFiles = [];
+
+  if (filter === "all") {
+    visFolders = folders.filter(f => !q || f.name.toLowerCase().includes(q));
+    visFiles = files.filter(f => !q || f.name.toLowerCase().includes(q));
+  } else if (filter === "fld") {
+    visFolders = folders.filter(f => !q || f.name.toLowerCase().includes(q));
+    visFiles = [];
+  } else if (filter === "recent") {
+    const source = vaultFiles.length ? vaultFiles : files;
+    visFiles = source.filter(f => !q || f.name.toLowerCase().includes(q));
+  } else {
+    const source = vaultFiles.length ? vaultFiles : files;
+    visFiles = source.filter(f => f.type === filter && (!q || f.name.toLowerCase().includes(q)));
+  }
+
+  const unsigned = visFiles.filter(f => !f.url);
+  if (unsigned.length) {
+    await signBatch(unsigned.slice(0, 60));
+  }
+
+  const listEl = $("listContainer");
+  const gFldEl = $("gridFolders");
+  const gFilEl = $("gridFiles");
+
+  listEl.innerHTML = "";
+  gFldEl.innerHTML = "";
+  gFilEl.innerHTML = "";
+
+  const isEmpty = visFolders.length === 0 && visFiles.length === 0;
+  $("empty").classList.toggle("hidden", !isEmpty);
+
+  $("footerPath").textContent = "/NAIM" + (stack.length ? "/" + stack.map(s => s.name).join("/") : "");
+  $("footerSummary").textContent = `${visFolders.length} ফোল্ডার • ${visFiles.length} ফাইল`;
+
+  if (viewMode === "list") {
+    listEl.classList.remove("hidden");
+    gFldEl.classList.add("hidden");
+    gFilEl.classList.add("hidden");
+
+    visFolders.forEach((f, idx) => {
+      const row = document.createElement("div");
+      row.className = "row-item";
+      row.style.animationDelay = Math.min(idx * 0.03, 0.3) + "s";
+
+      const th = document.createElement("div");
+      th.className = "row-thumb fld-" + f.color;
+      th.innerHTML = '<svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>';
+
+      const mid = document.createElement("div");
+      mid.className = "row-mid";
+      const nm = document.createElement("div");
+      nm.className = "row-name";
+      nm.textContent = f.name;
+
+      const meta = document.createElement("div");
+      meta.className = "row-meta";
+      const cnt = folderCountsMap[f.path];
+      const cntTxt = cnt === undefined ? "ফোল্ডার" : (cnt === 0 ? "Empty" : `${cnt} items`);
+      meta.innerHTML = `<span>${cntTxt}</span><span class="row-date">${formatDate(f.created)}</span>`;
+      mid.appendChild(nm);
+      mid.appendChild(meta);
+
+      const dots = document.createElement("button");
+      dots.className = "dots-btn";
+      dots.innerHTML = '<svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+      dots.onclick = e => { e.stopPropagation(); openCtx("folder", f); };
+
+      row.appendChild(th);
+      row.appendChild(mid);
+      row.appendChild(dots);
+      row.onclick = () => {
+        filter = "all";
+        stack.push({ key: f.key, name: f.name });
+        load();
+      };
+      listEl.appendChild(row);
+    });
+
+    visFiles.forEach((f, idx) => {
+      const row = document.createElement("div");
+      row.className = "row-item";
+      row.style.animationDelay = Math.min((visFolders.length + idx) * 0.03, 0.35) + "s";
+
+      const th = document.createElement("div");
+      th.className = "row-thumb";
+      th.style.background = "rgba(255,255,255,0.06)";
+      if (f.type === "img" && f.url) {
+        const img = document.createElement("img");
+        img.loading = "lazy"; img.src = f.url;
+        th.appendChild(img);
+      } else if (f.type === "vid" && f.url) {
+        const vid = document.createElement("video");
+        vid.preload = "metadata"; vid.muted = true; vid.playsInline = true;
+        vid.src = f.url + "#t=0.5";
+        th.appendChild(vid);
+      } else {
+        th.style.color = "#38bdf8";
+        th.innerHTML = '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>';
+      }
+
+      const mid = document.createElement("div");
+      mid.className = "row-mid";
+      const nm = document.createElement("div");
+      nm.className = "row-name";
+      nm.textContent = f.name;
+      const meta = document.createElement("div");
+      meta.className = "row-meta";
+      meta.innerHTML = `<span>${formatSize(f.size)}${f.ext ? " • " + f.ext.toUpperCase() : ""}</span><span class="row-date">${formatDate(f.created)}</span>`;
+      mid.appendChild(nm);
+      mid.appendChild(meta);
+
+      const dots = document.createElement("button");
+      dots.className = "dots-btn";
+      dots.innerHTML = '<svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+      dots.onclick = e => { e.stopPropagation(); openCtx("file", f); };
+
+      row.appendChild(th);
+      row.appendChild(mid);
+      row.appendChild(dots);
+      row.onclick = () => openPreview(f);
+      listEl.appendChild(row);
+    });
+
+  } else {
+    listEl.classList.add("hidden");
+    gFldEl.classList.toggle("hidden", visFolders.length === 0);
+    gFilEl.classList.toggle("hidden", visFiles.length === 0);
+
+    visFolders.forEach((f, idx) => {
+      const card = document.createElement("div");
+      card.className = "fld-card";
+      card.style.animationDelay = Math.min(idx * 0.04, 0.3) + "s";
+
+      const ic = document.createElement("div");
+      ic.className = "fld-ic fld-" + f.color;
+      ic.innerHTML = '<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>';
+
+      const info = document.createElement("div");
+      info.className = "fld-info";
+      const nm = document.createElement("div");
+      nm.className = "fld-name";
+      nm.textContent = f.name;
+      const sub = document.createElement("div");
+      sub.className = "fld-sub";
+      const cnt = folderCountsMap[f.path];
+      sub.textContent = cnt === undefined ? "ফোল্ডার" : (cnt === 0 ? "Empty" : `${cnt} items`);
+      info.appendChild(nm);
+      info.appendChild(sub);
+
+      const dots = document.createElement("button");
+      dots.className = "dots-btn";
+      dots.innerHTML = '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+      dots.onclick = e => { e.stopPropagation(); openCtx("folder", f); };
+
+      card.appendChild(ic);
+      card.appendChild(info);
+      card.appendChild(dots);
+      card.onclick = () => {
+        filter = "all";
+        stack.push({ key: f.key, name: f.name });
+        load();
+      };
+      gFldEl.appendChild(card);
+    });
+
+    visFiles.forEach((f, idx) => {
+      const it = document.createElement("div");
+      it.className = "it";
+      it.style.animationDelay = Math.min(idx * 0.03, 0.35) + "s";
+
+      if (f.type === "img" && f.url) {
+        const img = document.createElement("img");
+        img.loading = "lazy"; img.src = f.url;
+        it.appendChild(img);
+      } else if (f.type === "vid" && f.url) {
+        const vid = document.createElement("video");
+        vid.preload = "metadata"; vid.muted = true; vid.playsInline = true;
+        vid.src = f.url + "#t=0.5";
+        it.appendChild(vid);
+        const bd = document.createElement("span");
+        bd.className = "play-bd";
+        bd.innerHTML = '<svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        it.appendChild(bd);
+      } else {
+        const dt = document.createElement("div");
+        dt.className = "doc-thumb";
+        dt.innerHTML = '<svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>';
+        const ex = document.createElement("span");
+        ex.className = "ext";
+        ex.textContent = f.ext || "FILE";
+        dt.appendChild(ex);
+        it.appendChild(dt);
+      }
+
+      const menu = document.createElement("button");
+      menu.className = "it-menu";
+      menu.innerHTML = '<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+      menu.onclick = e => { e.stopPropagation(); openCtx("file", f); };
+      it.appendChild(menu);
+
+      const nm = document.createElement("div");
+      nm.className = "nm";
+      nm.textContent = f.name;
+      it.appendChild(nm);
+
+      it.onclick = () => openPreview(f);
+      gFilEl.appendChild(it);
+    });
+  }
+}
+
+$("search").oninput = render;
+$("refreshBtn").onclick = () => { toast("রিফ্রেশ হচ্ছে..."); load(); };
+
+// ===== ACTION SHEET & FOLDER CREATION =====
+function openActionSheet() {
+  $("sheetLoc").textContent = "অবস্থান: " + (stack.length ? stack.map(s => s.name).join(" › ") : "হোম");
+  $("actionSheet").classList.remove("hidden");
+}
+$("fab").onclick = openActionSheet;
+$("quickFolderBtn").onclick = () => openFolderModal(null);
+$("actNewFolder").onclick = () => { $("actionSheet").classList.add("hidden"); openFolderModal(null); };
+$("actUpload").onclick = () => { $("actionSheet").classList.add("hidden"); $("fi").click(); };
+
+function openFolderModal(editFolder) {
+  folderEditTarget = editFolder;
+  $("fldModalTitle").textContent = editFolder ? "ফোল্ডারের নাম বদলান" : "নতুন ফোল্ডার তৈরি";
+  $("fldSave").textContent = editFolder ? "সেভ করুন" : "তৈরি করুন";
+  $("fldNameInput").value = editFolder ? editFolder.name : "";
+  setPickedColor(editFolder ? editFolder.color : "a");
+  $("folderModal").classList.remove("hidden");
+  setTimeout(() => $("fldNameInput").focus(), 80);
+}
+
+function setPickedColor(c) {
+  selectedColor = c;
+  document.querySelectorAll(".c-dot").forEach(d => d.classList.toggle("on", d.dataset.c === c));
+}
+document.querySelectorAll(".c-dot").forEach(d => d.onclick = () => setPickedColor(d.dataset.c));
+$("fldCancel").onclick = () => $("folderModal").classList.add("hidden");
+
+async function listAllRecursive(prefix) {
+  let collected = [];
+  const { data } = await sb.storage.from(BUCKET).list(prefix, { limit: 1000 });
+  for (const item of (data || [])) {
+    const full = prefix + "/" + item.name;
+    if (item.id === null) {
+      const sub = await listAllRecursive(full);
+      collected = collected.concat(sub);
+    } else {
+      collected.push(full);
+    }
+  }
+  return collected;
+}
+
+$("fldSave").onclick = async () => {
+  const name = $("fldNameInput").value.trim();
+  if (!name) { toast("ফোল্ডারের একটি নাম লিখুন"); return; }
+  $("fldSave").disabled = true;
+  const newKey = encodeFolder(name, selectedColor);
+
+  if (!folderEditTarget) {
+    if (folders.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+      toast("এই নামে ফোল্ডার আগে থেকেই আছে");
+      $("fldSave").disabled = false;
+      return;
+    }
+    const placeholderPath = currentPrefix() + "/" + newKey + "/.emptyFolderPlaceholder";
+    const { error } = await sb.storage.from(BUCKET).upload(
+      placeholderPath,
+      new File([], ".emptyFolderPlaceholder", { type: "application/octet-stream" }),
+      { upsert: true }
+    );
+    $("fldSave").disabled = false;
+    $("folderModal").classList.add("hidden");
+    if (error) { toast("তৈরি হয়নি: " + error.message); return; }
+    filter = "all";
+    toast(`"${name}" ফোল্ডার তৈরি হয়েছে`);
+    load();
+  } else {
+    const oldPrefix = folderEditTarget.path;
+    const newPrefix = currentPrefix() + "/" + newKey;
+    if (oldPrefix === newPrefix) { $("fldSave").disabled = false; $("folderModal").classList.add("hidden"); return; }
+    toast("ফোল্ডার আপডেট হচ্ছে...");
+    const allPaths = await listAllRecursive(oldPrefix);
+    for (const p of allPaths) {
+      const dest = newPrefix + p.slice(oldPrefix.length);
+      await sb.storage.from(BUCKET).move(p, dest);
+    }
+    $("fldSave").disabled = false;
+    $("folderModal").classList.add("hidden");
+    toast("ফোল্ডারের নাম পরিবর্তিত হয়েছে");
+    load();
+  }
+};
+
+// ===== UPLOAD & FILE NAMING =====
+$("fi").onchange = async e => {
+  const list = [...e.target.files];
+  e.target.value = "";
+  if (!list.length) return;
+
+  if (list.length === 1) {
+    fileModalAction = { mode: "upload", file: list[0] };
+    $("fileModalTitle").textContent = "ফাইলের নাম দিন";
+    $("fileModalSub").textContent = "চাইলে নিজের মতো নাম বসিয়ে আপলোড করতে পারেন";
+    $("fileSave").textContent = "আপলোড করুন";
+    $("fileNameInput").value = list[0].name;
+    $("fileModal").classList.remove("hidden");
+    setTimeout(() => $("fileNameInput").focus(), 80);
+  } else {
+    await uploadMultiple(list.map(f => ({ file: f, customName: f.name })));
+  }
+};
+
+$("fileCancel").onclick = () => { $("fileModal").classList.add("hidden"); fileModalAction = null; };
+$("fileSave").onclick = async () => {
+  if (!fileModalAction) return;
+  let typed = $("fileNameInput").value.trim();
+  if (!typed) { toast("ফাইলের নাম লিখুন"); return; }
+
+  if (fileModalAction.mode === "upload") {
+    const orig = fileModalAction.file;
+    const origExt = getExt(orig.name);
+    if (origExt && !typed.includes(".")) typed += "." + origExt;
+    $("fileModal").classList.add("hidden");
+    await uploadMultiple([{ file: orig, customName: typed }]);
+    fileModalAction = null;
+  } else if (fileModalAction.mode === "rename") {
+    const item = fileModalAction.item;
+    if (item.ext && !typed.includes(".")) typed += "." + item.ext;
+    const newKey = encodeFileKey(typed, getExt(typed) || item.ext);
+    const parent = item.parentPrefix || currentPrefix();
+    const newPath = parent + "/" + newKey;
+    $("fileSave").disabled = true;
+    const { error } = await sb.storage.from(BUCKET).move(item.path, newPath);
+    $("fileSave").disabled = false;
+    $("fileModal").classList.add("hidden");
+    fileModalAction = null;
+    if (error) { toast("নাম পরিবর্তন হয়নি: " + error.message); return; }
+    if (current && current.path === item.path) closePreview();
+    toast("নাম পরিবর্তন হয়েছে");
+    load();
+  }
+};
+
+async function uploadMultiple(items) {
+  $("uploadBox").classList.remove("hidden");
+  let ok = 0;
+  for (let i = 0; i < items.length; i++) {
+    const { file, customName } = items[i];
+    const pct = Math.round((i / items.length) * 100);
+    $("upText").textContent = `আপলোড (${i + 1}/${items.length}): ${customName}`;
+    $("upPct").textContent = pct + "%";
+    $("upFill").style.width = Math.max(10, pct) + "%";
+
+    const key = encodeFileKey(customName, getExt(customName) || getExt(file.name));
+    const { error } = await sb.storage.from(BUCKET).upload(
+      currentPrefix() + "/" + key,
+      file,
+      { contentType: file.type || "application/octet-stream" }
+    );
+    if (error) toast(customName + ": " + error.message);
+    else ok++;
+  }
+  $("upPct").textContent = "100%";
+  $("upFill").style.width = "100%";
+  setTimeout(() => { $("uploadBox").classList.add("hidden"); $("upFill").style.width = "0%"; }, 550);
+  if (ok) toast(ok + " টি ফাইল আপলোড হয়েছে");
+  load();
+}
+
+// ===== CONTEXT MENU & DELETE =====
+function openCtx(kindType, item) {
+  ctxTarget = { kindType, item };
+  $("ctxTitle").textContent = item.name;
+  $("ctxSub").textContent = kindType === "folder" ? "ফোল্ডার অপশন" : formatSize(item.size);
+  $("ctxDownload").classList.toggle("hidden", kindType === "folder");
+  $("ctxModal").classList.remove("hidden");
+}
+$("ctxOpen").onclick = () => {
+  $("ctxModal").classList.add("hidden");
+  if (!ctxTarget) return;
+  if (ctxTarget.kindType === "folder") {
+    filter = "all";
+    stack.push({ key: ctxTarget.item.key, name: ctxTarget.item.name });
+    load();
+  } else {
+    openPreview(ctxTarget.item);
+  }
+};
+$("ctxRename").onclick = () => {
+  $("ctxModal").classList.add("hidden");
+  if (!ctxTarget) return;
+  if (ctxTarget.kindType === "folder") openFolderModal(ctxTarget.item);
+  else startFileRename(ctxTarget.item);
+};
+$("ctxDownload").onclick = () => {
+  $("ctxModal").classList.add("hidden");
+  if (ctxTarget && ctxTarget.item) downloadFile(ctxTarget.item);
+};
+$("ctxDelete").onclick = () => {
+  $("ctxModal").classList.add("hidden");
+  if (!ctxTarget) return;
+  askDelete(ctxTarget.kindType, ctxTarget.item);
+};
+
+function startFileRename(item) {
+  fileModalAction = { mode: "rename", item };
+  $("fileModalTitle").textContent = "ফাইলের নাম বদলান";
+  $("fileModalSub").textContent = "নতুন নাম লিখুন";
+  $("fileSave").textContent = "সেভ করুন";
+  $("fileNameInput").value = item.name;
+  $("fileModal").classList.remove("hidden");
+  setTimeout(() => $("fileNameInput").focus(), 80);
+}
+
+function askDelete(kindType, item) {
+  pendingConfirm = { kindType, item };
+  $("confirmTitle").textContent = kindType === "folder" ? "ফোল্ডার মুছে ফেলবেন?" : "ফাইল মুছে ফেলবেন?";
+  $("confirmMsg").textContent = kindType === "folder"
+    ? `"${item.name}" এবং এর ভেতরের সব ফাইল স্থায়ীভাবে মুছে যাবে।`
+    : `"${item.name}" স্থায়ীভাবে মুছে যাবে।`;
+  $("confirmBox").classList.remove("hidden");
+}
+$("cCancel").onclick = () => { $("confirmBox").classList.add("hidden"); pendingConfirm = null; };
+$("cOk").onclick = async () => {
+  $("confirmBox").classList.add("hidden");
+  if (!pendingConfirm) return;
+  const { kindType, item } = pendingConfirm;
+  pendingConfirm = null;
+
+  if (kindType === "file") {
+    const { error } = await sb.storage.from(BUCKET).remove([item.path]);
+    if (error) { toast("মুছে ফেলা যায়নি: " + error.message); return; }
+    if (current && current.path === item.path) closePreview();
+    toast("ফাইল মুছে ফেলা হয়েছে");
+    load();
+  } else {
+    toast("ফোল্ডার মুছে ফেলা হচ্ছে...");
+    const allPaths = await listAllRecursive(item.path);
+    if (allPaths.length) {
+      for (let i = 0; i < allPaths.length; i += 100) {
+        await sb.storage.from(BUCKET).remove(allPaths.slice(i, i + 100));
+      }
+    }
+    toast("ফোল্ডার মুছে ফেলা হয়েছে");
+    load();
+  }
+};
+
+// ===== PREVIEW MODAL & ROTATE LANDSCAPE =====
+async function openPreview(f) {
+  current = f;
+  if (!f.url) await signBatch([f]);
+  $("mName").textContent = f.name;
+  $("mSub").textContent = formatSize(f.size) + (f.ext ? " • " + f.ext.toUpperCase() : "");
+  $("rotBtn").classList.toggle("hidden", f.type !== "vid");
+  const b = $("mbody");
+  b.innerHTML = "";
+
+  if (f.type === "img") {
+    const img = document.createElement("img");
+    img.src = f.url;
+    b.appendChild(img);
+  } else if (f.type === "vid") {
+    const vid = document.createElement("video");
+    vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.src = f.url;
+    b.appendChild(vid);
+  } else if (f.audio) {
+    const card = document.createElement("div");
+    card.className = "prev-card";
+    const t = document.createElement("div");
+    t.style.cssText = "font-weight:600;word-break:break-word";
+    t.textContent = f.name;
+    const aud = document.createElement("audio");
+    aud.controls = true; aud.autoplay = true; aud.src = f.url;
+    card.appendChild(t); card.appendChild(aud);
+    b.appendChild(card);
+  } else {
+    const card = document.createElement("div");
+    card.className = "prev-card";
+    card.innerHTML = '<div style="margin-bottom:12px;color:#38bdf8"><svg width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>';
+    const t = document.createElement("div");
+    t.style.cssText = "font-weight:600;word-break:break-word";
+    t.textContent = f.name;
+    card.appendChild(t);
+    b.appendChild(card);
+  }
+  $("modal").classList.remove("hidden");
+}
+
+async function toggleVideoRotate() {
+  const vid = $("mbody").querySelector("video");
+  if (!vid) return;
+
+  if ($("modal").classList.contains("css-rot")) {
+    $("modal").classList.remove("vid-landscape", "css-rot");
+    $("rotExitBtn").classList.add("hidden");
+    return;
+  }
+
+  if (document.fullscreenElement) {
+    await document.exitFullscreen().catch(() => {});
+    try { screen.orientation.unlock(); } catch {}
+    return;
+  }
+
+  if (document.fullscreenEnabled && vid.requestFullscreen && screen.orientation && screen.orientation.lock) {
+    try {
+      await vid.requestFullscreen();
+      await screen.orientation.lock("landscape");
+      return;
+    } catch {
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  $("modal").classList.add("vid-landscape", "css-rot");
+  $("rotExitBtn").classList.remove("hidden");
+}
+
+$("rotBtn").onclick = toggleVideoRotate;
+$("rotExitBtn").onclick = toggleVideoRotate;
+
+function closePreview() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  try { screen.orientation.unlock(); } catch {}
+  $("modal").classList.remove("vid-landscape", "css-rot");
+  $("rotExitBtn").classList.add("hidden");
+  $("modal").classList.add("hidden");
+  $("mbody").innerHTML = "";
+  current = null;
+}
+$("cl").onclick = closePreview;
+
+async function downloadFile(f) {
+  if (!f) return;
+  if (!f.url) await signBatch([f]);
+  if (!f.url) return;
+  toast("ডাউনলোড হচ্ছে...");
+  try {
+    const res = await fetch(f.url);
+    const blob = await res.blob();
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = u; a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+  } catch { window.open(f.url, "_blank"); }
+}
+
+$("dl").onclick = () => downloadFile(current);
+$("ren").onclick = () => { if (current) startFileRename(current); };
+$("del").onclick = () => { if (current) askDelete("file", current); };
+$("sh").onclick = async () => {
+  if (!current || !current.url) return;
+  if (navigator.share) {
+    try { await navigator.share({ title: current.name, url: current.url }); return; } catch {}
+  }
+  try { await navigator.clipboard.writeText(current.url); toast("লিংক কপি হয়েছে"); }
+  catch { toast("শেয়ার করা যায়নি"); }
+};
+
+// ===== ACCOUNT & BACKDROP CLOSE =====
+$("accBtn").onclick = () => $("accModal").classList.remove("hidden");
+$("copyAccBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(user.email || ""); toast("লগইন আইডি কপি হয়েছে"); } catch {}
+  $("accModal").classList.add("hidden");
+};
+$("lo").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+document.querySelectorAll(".backdrop").forEach(b => {
+  b.addEventListener("click", e => { if (e.target === b) b.classList.add("hidden"); });
+});
+
+init();
+</script>
+</body>
+</html>
