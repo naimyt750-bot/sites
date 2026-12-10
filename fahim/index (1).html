@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>NAIM</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+.hidden{display:none!important}
+.logo{font-size:34px;font-weight:800;letter-spacing:6px;background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:380px;background:#1e293b;border-radius:20px;padding:28px 22px;box-shadow:0 10px 40px #0006;text-align:center}
+.card p.sub{color:#94a3b8;font-size:14px;margin:6px 0 20px}
+input[type=email],input[type=password]{width:100%;padding:14px;margin-bottom:12px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:#38bdf8}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);cursor:pointer}
+.btn:disabled{opacity:.6}
+.link{margin-top:16px;color:#38bdf8;font-size:14px;cursor:pointer}
+.msg{margin-top:12px;font-size:13px;color:#fca5a5;min-height:18px}
+.msg.ok{color:#86efac}
+header{position:sticky;top:0;z-index:5;background:#0f172aee;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1e293b}
+header .logo{font-size:24px}
+.out{background:#1e293b;border:0;color:#cbd5e1;padding:8px 14px;border-radius:10px;font-size:13px}
+.tabs{display:flex;gap:8px;padding:12px 16px;overflow-x:auto}
+.tab{flex:none;padding:8px 16px;border-radius:20px;background:#1e293b;color:#94a3b8;font-size:14px;border:0}
+.tab.on{background:linear-gradient(90deg,#0ea5e9,#8b5cf6);color:#fff}
+#info{padding:0 16px 8px;font-size:13px;color:#94a3b8}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 100px}
+.it{position:relative;aspect-ratio:1;background:#1e293b;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.it img,.it video{width:100%;height:100%;object-fit:cover}
+.it .ic{font-size:34px}
+.it .nm{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:14px 5px 4px;background:linear-gradient(transparent,#000a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .bd{position:absolute;top:4px;right:4px;background:#000a;border-radius:6px;font-size:11px;padding:1px 5px}
+.fab{position:fixed;right:18px;bottom:22px;width:62px;height:62px;border-radius:50%;border:0;font-size:32px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 8px 24px #0008}
+#empty{text-align:center;color:#64748b;padding:60px 20px;font-size:15px}
+#modal{position:fixed;inset:0;background:#000d;z-index:20;display:flex;flex-direction:column}
+#mbody{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+#mbody img,#mbody video{max-width:100%;max-height:100%}
+#mbody .big{text-align:center;font-size:60px}
+#mbody .big div{font-size:14px;margin-top:10px;word-break:break-all;color:#cbd5e1}
+.bar{display:flex;gap:8px;padding:12px}
+.bar button{flex:1;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:700;color:#fff}
+.b1{background:#0ea5e9}.b2{background:#ef4444}.b3{background:#334155}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:30;box-shadow:0 4px 20px #000a}
+</style>
+</head>
+<body>
+
+<div id="auth">
+  <div class="card">
+    <div class="logo">NAIM</div>
+    <p class="sub">আপনার ছবি, ভিডিও ও ফাইলের নিরাপদ ঘর</p>
+    <input id="em" type="email" placeholder="ইমেইল" autocomplete="email">
+    <input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+    <button class="btn" id="go">লগইন</button>
+    <div class="msg" id="amsg"></div>
+    <div class="link" id="sw">নতুন অ্যাকাউন্ট খুলুন</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">NAIM</div>
+    <button class="out" id="lo">লগআউট</button>
+  </header>
+  <div class="tabs">
+    <button class="tab on" data-t="all">সব</button>
+    <button class="tab" data-t="img">ছবি</button>
+    <button class="tab" data-t="vid">ভিডিও</button>
+    <button class="tab" data-t="oth">ফাইল</button>
+  </div>
+  <div id="info"></div>
+  <div id="grid"></div>
+  <div id="empty" class="hidden">এখনো কোনো ফাইল নেই।<br>নিচের + বাটনে চাপ দিয়ে আপলোড করুন।</div>
+  <button class="fab" id="up">+</button>
+  <input type="file" id="fi" multiple class="hidden">
+</div>
+
+<div id="modal" class="hidden">
+  <div id="mbody"></div>
+  <div class="bar">
+    <button class="b1" id="dl">ডাউনলোড</button>
+    <button class="b2" id="del">ডিলিট</button>
+    <button class="b3" id="cl">বন্ধ</button>
+  </div>
+</div>
+
+<script>
+// ====== এখানে আপনার Supabase তথ্য বসান ======
+const SUPABASE_URL = "https://ibmrhikekjpqudjhsknr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Zg9rqhTxTakT989oLGRSwQ_Q_YQhmhu";
+const BUCKET = "naim-files";
+// ===========================================
+
+const $ = id => document.getElementById(id);
+let sb, user, files = [], filter = "all", current = null, signup = false;
+
+function toast(t){
+  const d = document.createElement("div"); d.id = "toast"; d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2500);
+}
+function kind(n){
+  const e = (n.split(".").pop() || "").toLowerCase();
+  if (["jpg","jpeg","png","gif","webp","bmp","heic","svg"].includes(e)) return "img";
+  if (["mp4","mkv","webm","mov","3gp","avi","m4v"].includes(e)) return "vid";
+  return "oth";
+}
+function showName(path){
+  return path.split("/").pop().replace(/^\d+_/, "");
+}
+function size(b){
+  if (!b) return "";
+  return b > 1048576 ? (b/1048576).toFixed(1)+" MB" : Math.ceil(b/1024)+" KB";
+}
+
+async function init(){
+  if (SUPABASE_URL.startsWith("YOUR_")){
+    $("amsg").textContent = "প্রথমে কোডে Supabase URL ও Key বসাতে হবে।";
+    $("go").disabled = true; return;
+  }
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const { data } = await sb.auth.getSession();
+  if (data.session){ user = data.session.user; enter(); }
+}
+
+$("sw").onclick = () => {
+  signup = !signup;
+  $("go").textContent = signup ? "অ্যাকাউন্ট খুলুন" : "লগইন";
+  $("sw").textContent = signup ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন" : "নতুন অ্যাকাউন্ট খুলুন";
+  $("amsg").textContent = "";
+};
+
+$("go").onclick = async () => {
+  const email = $("em").value.trim(), password = $("pw").value;
+  const m = $("amsg"); m.className = "msg"; m.textContent = "";
+  if (!email || password.length < 6){ m.textContent = "সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।"; return; }
+  $("go").disabled = true;
+  try{
+    if (signup){
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (!data.session){ m.className = "msg ok"; m.textContent = "ইমেইলে কনফার্মেশন লিংক গেছে। কনফার্ম করে লগইন করুন।"; }
+      else { user = data.user; enter(); }
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      user = data.user; enter();
+    }
+  }catch(e){ m.textContent = e.message || "সমস্যা হয়েছে"; }
+  $("go").disabled = false;
+};
+
+$("lo").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+function enter(){
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  load();
+}
+
+async function load(){
+  $("info").textContent = "লোড হচ্ছে...";
+  const { data, error } = await sb.storage.from(BUCKET).list(user.id, { limit: 1000, sortBy: { column: "created_at", order: "desc" } });
+  if (error){ $("info").textContent = "ত্রুটি: " + error.message; return; }
+  files = (data || []).filter(f => f.name !== ".emptyFolderPlaceholder").map(f => ({
+    path: user.id + "/" + f.name, name: showName(f.name), size: f.metadata && f.metadata.size, type: kind(f.name)
+  }));
+  if (files.length){
+    const { data: urls } = await sb.storage.from(BUCKET).createSignedUrls(files.map(f => f.path), 3600);
+    (urls || []).forEach((u, i) => { if (files[i]) files[i].url = u.signedUrl; });
+  }
+  render();
+}
+
+function render(){
+  const list = files.filter(f => filter === "all" || f.type === filter);
+  $("info").textContent = "মোট " + list.length + " টি ফাইল";
+  $("empty").classList.toggle("hidden", list.length > 0);
+  $("grid").innerHTML = "";
+  list.forEach(f => {
+    const d = document.createElement("div"); d.className = "it";
+    if (f.type === "img" && f.url) d.innerHTML = '<img loading="lazy" src="'+f.url+'">';
+    else if (f.type === "vid" && f.url) d.innerHTML = '<video preload="metadata" muted src="'+f.url+'#t=0.5"></video><span class="bd">▶</span>';
+    else d.innerHTML = '<span class="ic">📄</span>';
+    const n = document.createElement("div"); n.className = "nm"; n.textContent = f.name; d.appendChild(n);
+    d.onclick = () => openF(f);
+    $("grid").appendChild(d);
+  });
+}
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  t.classList.add("on"); filter = t.dataset.t; render();
+});
+
+function openF(f){
+  current = f;
+  const b = $("mbody"); b.innerHTML = "";
+  if (f.type === "img") b.innerHTML = '<img src="'+f.url+'">';
+  else if (f.type === "vid") b.innerHTML = '<video controls autoplay playsinline src="'+f.url+'"></video>';
+  else { const d = document.createElement("div"); d.className = "big"; d.innerHTML = "📄<div></div>"; d.querySelector("div").textContent = f.name + " " + size(f.size); b.appendChild(d); }
+  $("modal").classList.remove("hidden");
+}
+function closeM(){ $("modal").classList.add("hidden"); $("mbody").innerHTML = ""; current = null; }
+$("cl").onclick = closeM;
+
+$("dl").onclick = () => {
+  if (!current) return;
+  const a = document.createElement("a"); a.href = current.url; a.download = current.name; a.target = "_blank";
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+$("del").onclick = async () => {
+  if (!current || !confirm("এই ফাইলটি মুছে ফেলবেন?")) return;
+  const { error } = await sb.storage.from(BUCKET).remove([current.path]);
+  if (error){ toast("ডিলিট হয়নি: " + error.message); return; }
+  closeM(); toast("মুছে ফেলা হয়েছে"); load();
+};
+
+$("up").onclick = () => $("fi").click();
+$("fi").onchange = async e => {
+  const list = [...e.target.files]; if (!list.length) return;
+  let ok = 0;
+  for (let i = 0; i < list.length; i++){
+    const f = list[i];
+    $("info").textContent = "আপলোড হচ্ছে " + (i+1) + "/" + list.length + " ...";
+    const safe = f.name.replace(/[^A-Za-z0-9._-]/g, "_");
+    const { error } = await sb.storage.from(BUCKET).upload(user.id + "/" + Date.now() + "_" + safe, f, { contentType: f.type || "application/octet-stream" });
+    if (error) toast(f.name + ": " + error.message); else ok++;
+  }
+  e.target.value = "";
+  toast(ok + " টি ফাইল আপলোড হয়েছে");
+  load();
+};
+
+init();
+</script>
+</body>
+</html>
